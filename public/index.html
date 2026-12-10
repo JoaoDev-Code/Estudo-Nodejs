@@ -1,11 +1,64 @@
+
 <!DOCTYPE html>
 <html lang="pt-BR">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Document</title>
+    <title>Cardápio de Pedidos</title>
+    <link rel="stylesheet" href="view.css">
+
+    <script>
+
+        function Enviar() {
+            var HAMB = document.getElementById("op1").value;
+            var BATA = document.getElementById("op2").value;
+            var REFR = document.getElementById("op3").value;
+            var COMB = document.getElementById("op4").value;
+            var Nome = document.getElementById("op5").value;
+
+            fetch(`/save/${HAMB}/${BATA}/${REFR}/${COMB}/${Nome}`)
+            .then(res => res.text())
+            .then(dados => {
+                alert(dados);
+            })
+        }
+
+    </script>
+
 </head>
+
 <body>
-    
+
+    <div class="box">
+        <img src="hamburguer.jpg">
+        <input type="number" id="op1">
+    </div>
+
+    <div class="box">
+        <img src="batata.jpeg">
+        <input type="number" id="op2">
+    </div>
+
+    <div class="box">
+        <img src="refrigerante.jpg">
+        <input type="number" id="op3">
+    </div>
+
+    <div class="box">
+        <img src="combo.jpg">
+        <input type="number" id="op4">
+    </div>
+
+    <div class="box">
+        <p>Nome:</p>
+        <input type="text" id="op5">
+    </div>
+
+    <div class="box">
+        <button onclick="Enviar()">Enviar</button>
+    </div>
+
 </body>
+
 </html>
