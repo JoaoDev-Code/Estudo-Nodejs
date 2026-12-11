@@ -1,4 +1,3 @@
-
 <!DOCTYPE html>
 <html lang="pt-BR">
 
@@ -6,59 +5,90 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cardápio de Pedidos</title>
-    <link rel="stylesheet" href="view.css">
+    <link rel="stylesheet" href="style/view01.css">
 
     <script>
-
         function Enviar() {
-            var HAMB = document.getElementById("op1").value;
-            var BATA = document.getElementById("op2").value;
-            var REFR = document.getElementById("op3").value;
-            var COMB = document.getElementById("op4").value;
-            var Nome = document.getElementById("op5").value;
+            var HAMB = Number(document.getElementById("op1").value) || 0;
+            var REFR = Number(document.getElementById("op2").value) || 0;
+            var BATA = Number(document.getElementById("op3").value) || 0;
+            var COMB = Number(document.getElementById("op4").value) || 0;
+            var Nome = document.getElementById("op5").value.trim();
 
-            fetch(`/save/${HAMB}/${BATA}/${REFR}/${COMB}/${Nome}`)
-            .then(res => res.text())
-            .then(dados => {
-                alert(dados);
-            })
+            if (HAMB + REFR + BATA + COMB === 0) {
+                alert("Escolha pelo menos 1 produto antes de enviar!");
+                return;
+            }
+
+            if (Nome === "") {
+                alert("Por favor, digite seu nome antes de enviar!");
+                return;
+            }
+
+            // encodeURIComponent protege nomes com espaço ou caracteres especiais
+            fetch(`/save/${HAMB}/${REFR}/${BATA}/${COMB}/${encodeURIComponent(Nome)}`)
+                .then(res => res.text())
+                .then(dados => {
+                    alert(dados);
+                    document.getElementById("op1").value = "";
+                    document.getElementById("op2").value = "";
+                    document.getElementById("op3").value = "";
+                    document.getElementById("op4").value = "";
+                    document.getElementById("op5").value = "";
+                });
         }
-
     </script>
-
 </head>
 
 <body>
 
+    <nav class="menu-navegacao">
+        <a href="/" class="ativo">🍔 Cardápio</a>
+        <a href="/cozinha">👨‍🍳 Cozinha</a>
+        <a href="/finalizados">✅ Prontos</a>
+        <a href="/historico">📊 Histórico</a>
+    </nav>
+
     <div class="box">
-        <img src="Imagen/hamburguer.jpg">
-        <input type="number" id="op1">
+        <img src="Imagen/hamburguer.jpg" alt="Hambúrguer">
+        <div>
+            <p>Hambúrguer (R$ 20)</p>
+            <input type="number" id="op1" min="0" placeholder="0">
+        </div>
     </div>
 
     <div class="box">
-        <img src="Imagen/refrigerante.jpg">
-        <input type="number" id="op2">
+        <img src="Imagen/refrigerante.jpg" alt="Refrigerante">
+        <div>
+            <p>Refrigerante (R$ 6)</p>
+            <input type="number" id="op2" min="0" placeholder="0">
+        </div>
     </div>
 
     <div class="box">
-        <img src="Imagen/batata.jpeg">
-        <input type="number" id="op3">
+        <img src="Imagen/batata.jpeg" alt="Batata">
+        <div>
+            <p>Batata Frita (R$ 12)</p>
+            <input type="number" id="op3" min="0" placeholder="0">
+        </div>
     </div>
 
     <div class="box">
-        <img src="Imagen/combo.jpg">
-        <input type="number" id="op4">
+        <img src="Imagen/combo.jpg" alt="Combo">
+        <div>
+            <p>Combo (R$ 35)</p>
+            <input type="number" id="op4" min="0" placeholder="0">
+        </div>
     </div>
 
     <div class="box">
         <p>Nome:</p>
-        <input type="text" id="op5">
+        <input type="text" id="op5" placeholder="Seu nome">
     </div>
 
     <div class="box">
-        <button onclick="Enviar()">Enviar</button>
+        <button onclick="Enviar()">Fazer Pedido</button>
     </div>
 
 </body>
-
 </html>

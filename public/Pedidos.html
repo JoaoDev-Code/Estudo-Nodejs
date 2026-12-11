@@ -1,0 +1,93 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cozinha - Pedidos Pendentes</title>
+    <link rel="stylesheet" href="style/view01.css">
+    <script>
+        // Trava de segurança simples (Senha: 1234)
+        if (sessionStorage.getItem("acesso_liberado") !== "sim") {
+            const senha = prompt("Área restrita! Digite a senha da equipe (1234):");
+            if (senha === "1234") {
+                sessionStorage.setItem("acesso_liberado", "sim");
+            } else {
+                alert("Senha incorreta!");
+                window.location.href = "/";
+            }
+        }
+    </script>
+</head>
+
+<body>
+
+    <nav class="menu-navegacao">
+        <a href="/">🍔 Cardápio</a>
+        <a href="/cozinha" class="ativo">👨‍🍳 Cozinha</a>
+        <a href="/finalizados">✅ Prontos</a>
+        <a href="/historico">📊 Histórico</a>
+    </nav>
+
+    <h1 style="color: white; font-size: 24px;">Cozinha - Pedidos Pendentes</h1>
+
+    <div id="lista-pedidos" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 15px;"></div>
+
+    <script>
+        function carregarPedidos() {
+            fetch("/pedidos")
+                .then(res => res.json())
+                .then(dados => {
+                    const container = document.getElementById("lista-pedidos");
+                    container.innerHTML = "";
+
+                    if (dados.length === 0) {
+                        container.innerHTML = '<div class="box"><p>Nenhum pedido pendente no momento.</p></div>';
+                        return;
+                    }
+
+                    dados.forEach(pedido => {
+                        container.innerHTML += `
+                            <div class="box" style="flex-direction: column; align-items: flex-start; gap: 8px;">
+                                <p style="font-size: 20px; color: #e67e22;">Pedido #${pedido.ID} - Cliente: ${pedido.NOME}</p>
+                                <p>🍔 Hambúrguer: ${pedido.HAMBURGUER}</p>
+                                <p>🥤 Refrigerante: ${pedido.REFRIGERANTE}</p>
+                                <p>🍟 Batata: ${pedido.BATATA}</p>
+                                <p>🍱 Combo: ${pedido.COMBO}</p>
+                                <p>💰 Total: R$ ${pedido.VALOR.toFixed(2)}</p>
+                                <div style="width: 100%; display: flex; gap: 10px; margin-top: 10px;">
+                                    <button onclick="marcarPronto(${pedido.ID})" style="background-color: #27ae60;">Pronto</button>
+                                    <button onclick="cancelarPedido(${pedido.ID})" style="background-color: #c0392b;">Cancelar</button>
+                                </div>
+                            </div>
+                        `;
+                    });
+                });
+        }
+
+        function marcarPronto(id) {
+            fetch(`/pronto/${id}`)
+                .then(res => res.text())
+                .then(msg => {
+                    alert(msg);
+                    carregarPedidos();
+                });
+        }
+
+        function cancelarPedido(id) {
+            if (confirm(`Tem certeza que deseja cancelar o Pedido #${id}?`)) {
+                fetch(`/excluir/${id}`)
+                    .then(res => res.text())
+                    .then(msg => {
+                        alert(msg);
+                        carregarPedidos();
+                    });
+            }
+        }
+
+        carregarPedidos();
+        setInterval(carregarPedidos, 5000);
+    </script>
+
+</body>
+</html>

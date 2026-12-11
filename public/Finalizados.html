@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pedidos Prontos</title>
+    <link rel="stylesheet" href="style/view01.css">
+
+    <script>
+        
+        if (sessionStorage.getItem("acesso_liberado") !== "sim") {
+            const senha = prompt("Área restrita! Digite a senha da equipe (1234):");
+            if (senha === "1234") {
+                sessionStorage.setItem("acesso_liberado", "sim");
+            } else {
+                alert("Senha incorreta!");
+                window.location.href = "/";
+            }
+        }
+
+    </script>
+</head>
+
+<body>
+
+    <nav class="menu-navegacao">
+        <a href="/">🍔 Cardápio</a>
+        <a href="/cozinha">👨‍🍳 Cozinha</a>
+        <a href="/finalizados" class="ativo">✅ Prontos</a>
+        <a href="/historico">📊 Histórico</a>
+    </nav>
+
+    <h1 style="color: #2ecc71; font-size: 24px;">Pedidos Prontos para Retirada</h1>
+
+    <div id="lista-prontos" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 15px;"></div>
+
+    <script>
+        function carregarProntos() {
+            fetch("/prontos")
+                .then(res => res.json())
+                .then(dados => {
+                    const container = document.getElementById("lista-prontos");
+                    container.innerHTML = "";
+
+                    if (dados.length === 0) {
+                        container.innerHTML = '<div class="box"><p>Nenhum pedido aguardando retirada.</p></div>';
+                        return;
+                    }
+
+                    dados.forEach(pedido => {
+                        container.innerHTML += `
+                            <div class="box" style="flex-direction: column; align-items: flex-start; gap: 8px; border-left: 8px solid #2ecc71;">
+                                <p style="font-size: 22px; color: #27ae60;">Pedido #${pedido.ID} - ${pedido.NOME}</p>
+                                <p>Valor a pagar: R$ ${pedido.VALOR.toFixed(2)}</p>
+                                <button onclick="entregarPedido(${pedido.ID})" style="background-color: #27ae60; margin-top: 10px;">Confirmar Entrega</button>
+                            </div>
+                        `;
+                    });
+                });
+        }
+
+        function entregarPedido(id) {
+            fetch(`/retirar/${id}`)
+                .then(res => res.text())
+                .then(msg => {
+                    alert(msg);
+                    carregarProntos();
+                });
+        }
+
+        carregarProntos();
+        setInterval(carregarProntos, 5000);
+    </script>
+
+</body>
+</html>

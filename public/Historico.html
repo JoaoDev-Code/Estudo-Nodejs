@@ -1,0 +1,79 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Histórico e Faturamento</title>
+    <link rel="stylesheet" href="style/view01.css">
+    <script>
+        if (sessionStorage.getItem("acesso_liberado") !== "sim") {
+            const senha = prompt("Área restrita! Digite a senha da equipe (1234):");
+            if (senha === "1234") {
+                sessionStorage.setItem("acesso_liberado", "sim");
+            } else {
+                alert("Senha incorreta!");
+                window.location.href = "/";
+            }
+        }
+    </script>
+</head>
+
+<body>
+
+    <nav class="menu-navegacao">
+        <a href="/">🍔 Cardápio</a>
+        <a href="/cozinha">👨‍🍳 Cozinha</a>
+        <a href="/finalizados">✅ Prontos</a>
+        <a href="/historico" class="ativo">📊 Histórico</a>
+    </nav>
+
+    <h1 style="color: white; font-size: 24px;">Histórico de Vendas</h1>
+
+    <div class="box" style="background-color: #27ae60; flex-direction: column; gap: 5px;">
+        <p style="color: white; font-size: 16px;">Total Faturado (Pedidos Entregues)</p>
+        <p id="total-faturado" style="color: white; font-size: 28px;">R$ 0.00</p>
+    </div>
+
+    <div id="lista-historico" style="width: 100%; display: flex; flex-direction: column; align-items: center; gap: 15px;"></div>
+
+    <script>
+        function carregarHistorico() {
+            fetch("/entregues")
+                .then(res => res.json())
+                .then(dados => {
+                    const container = document.getElementById("lista-historico");
+                    const campoTotal = document.getElementById("total-faturado");
+                    container.innerHTML = "";
+
+                    let somaTotal = 0;
+
+                    if (dados.length === 0) {
+                        container.innerHTML = '<div class="box"><p>Nenhuma venda finalizada ainda.</p></div>';
+                        campoTotal.innerText = "R$ 0.00";
+                        return;
+                    }
+
+                    dados.forEach(pedido => {
+                        somaTotal += pedido.VALOR;
+
+                        container.innerHTML += `
+                            <div class="box" style="flex-direction: column; align-items: flex-start; gap: 5px; opacity: 0.9;">
+                                <p style="color: #555;">Pedido #${pedido.ID} - ${pedido.NOME}</p>
+                                <p style="font-size: 14px; font-weight: normal;">
+                                    Hamb: ${pedido.HAMBURGUER} | Refri: ${pedido.REFRIGERANTE} | Batata: ${pedido.BATATA} | Combo: ${pedido.COMBO}
+                                </p>
+                                <p style="color: #27ae60;">Valor: R$ ${pedido.VALOR.toFixed(2)}</p>
+                            </div>
+                        `;
+                    });
+
+                    campoTotal.innerText = `R$ ${somaTotal.toFixed(2)}`;
+                });
+        }
+
+        carregarHistorico();
+    </script>
+
+</body>
+</html>
